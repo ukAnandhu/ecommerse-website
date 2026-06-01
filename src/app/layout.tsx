@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Providers from "@/components/Providers";
 import { Outfit, Prata } from "next/font/google"
 
 const outfit = Outfit({
@@ -32,11 +33,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable} ${prata.variable}`}>
       <body className="font-primary antialiased">
-        <div className="px-4 lg:px-[9vw] md:px-[7vw] sm:px-[5vw] bg-white">
-          <Navbar />
-          {children}
-          <Footer />
-        </div>
+        <Providers>
+          <div className="px-4 lg:px-[9vw] md:px-[7vw] sm:px-[5vw] bg-white">
+            <Navbar />
+            {children}
+            <Footer />
+          </div>
+        </Providers>
       </body>
     </html>
   );

@@ -1,20 +1,31 @@
 import ProductItem from "@/components/product/ProductItem";
-import { products } from "@/data/products";
-
-export function generateStaticParams() {
-  return products.map((product) => ({
-    id: product.id,
-  }));
-}
+import api from "@/lib/api";
+import { Product } from "@/types/product";
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = products.find((p) => p.id === id);
 
-  if (!product) return <div>Not found</div>;
+  try {
+    const response = await fetch(`https://dummyjson.com/products/${id}`);
+    if (!response.ok) {
+      throw new Error("Product not found");
+    }
+    const data = await response.json();
 
-  return (
-    <ProductItem product={product} />
-  );
+    const product: Product = {
+      ...data,
+      image: data.thumbnail,
+      sizes: ["S", "M", "L", "XL", "XXL"], // Mock sizes for compatibility
+    };
+
+    return (
+      <ProductItem product={product} />
+    );
+  } catch (error) {
+    return (
+      <div className="flex justify-center items-center h-[50vh] text-red-500">
+        Product not found or error loading data.
+      </div>
+    );
+  }
 }
-

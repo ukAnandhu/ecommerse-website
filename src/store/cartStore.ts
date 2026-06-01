@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { CartItem } from "@/types/cart";
 
 interface CartState {
@@ -19,8 +20,10 @@ interface CartState {
   getTotalPrice: () => number;
 }
 
-export const useCartStore = create<CartState>((set, get) => ({
-  cart: [],
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
+      cart: [],
 
   addToCart: (product) =>
     set((state) => {
@@ -88,4 +91,9 @@ export const useCartStore = create<CartState>((set, get) => ({
       (total, item) => total + item.price * item.quantity,
       0
     ),
-}));
+    }),
+    {
+      name: "cart-storage",
+    }
+  )
+);

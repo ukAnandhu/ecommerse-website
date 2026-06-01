@@ -1,40 +1,56 @@
 "use client"
-import { products } from "@/data/products";
+import { useProducts } from "@/hooks/useProducts";
 import FilterSidebar from "./FilterSidebar";
 import ProductCard from "./ProductCard";
 import { useFilterStore } from "@/store/filterStore";
-
 
 export default function CollectionsPage() {
   const { selectedCategory, selectedType, sortOption } = useFilterStore();
   const sortOptions = useFilterStore((state) => state.sortOption);
   const setSortOption = useFilterStore((state) => state.setSortOption);
 
-  
-    
- 
-  let filteredProducts = products.filter((product) => {
+  const { data: products, isLoading, isError } = useProducts(20, selectedCategory);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center py-20">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center py-20 text-red-500">
+        Error loading products. Please try again later.
+      </div>
+    );
+  }
+
+  let filteredProducts = (products || []).filter((product) => {
     const categoryMatch =
       selectedCategory.length === 0 ||
-      selectedCategory.includes(product.category);
+      selectedCategory.some(cat => product.category.toLowerCase() === cat.toLowerCase());
 
     const typeMatch =
       selectedType.length === 0 ||
-      selectedType.includes(product.type);
+      selectedType.some(type => product.category.toLowerCase().includes(type.toLowerCase()));
 
     return categoryMatch && typeMatch;
   });
+
   if (sortOption === "low-high") {
-    filteredProducts = filteredProducts.sort(
+    filteredProducts = [...filteredProducts].sort(
       (a, b) => a.price - b.price
     );
   }
 
   if (sortOption === "high-low") {
-    filteredProducts = filteredProducts.sort(
+    filteredProducts = [...filteredProducts].sort(
       (a, b) => b.price - a.price
     );
   }
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
 
@@ -59,8 +75,8 @@ export default function CollectionsPage() {
 
             <select value={sortOptions}
               onChange={(e) =>
-              setSortOption(e.target.value as "low-high" | "high-low")
-                } className="border px-3 py-2 text-sm">
+                setSortOption(e.target.value as "low-high" | "high-low")
+              } className="border px-3 py-2 text-sm">
               <option value="">Sort by: Relevant</option>
               <option value="low-high">Sort by: Price Low to High</option>
               <option value="high-low">Sort by: Price High to Low</option>
@@ -77,7 +93,7 @@ export default function CollectionsPage() {
             gap-6
           ">
             {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product}/>
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
 

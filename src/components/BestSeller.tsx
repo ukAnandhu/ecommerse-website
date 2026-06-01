@@ -1,9 +1,25 @@
+"use client"
 import ProductCard from "./ProductCard";
-import { products } from "@/data/products";
+import { useProducts } from "@/hooks/useProducts";
 
 export default function BestSeller() {
+  const { data: products, isLoading, isError } = useProducts(5);
 
-  const bestSellerProducts = products.slice(0, 5);
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center py-20">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center py-20 text-red-500">
+        Error loading products. Please try again later.
+      </div>
+    );
+  }
 
   return (
     <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -24,7 +40,7 @@ export default function BestSeller() {
 
         {/* Subtitle */}
         <p className="text-gray-500 text-[15px]">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorem, doloremque!
+          Discover our most popular products, highly rated by our community.
         </p>
 
       </div>
@@ -41,7 +57,7 @@ export default function BestSeller() {
         gap-y-10
       ">
 
-        {bestSellerProducts.map((product) => (
+        {products?.map((product) => (
           <ProductCard
             key={product.id}
             {...product}

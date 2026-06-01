@@ -1,22 +1,46 @@
 "use client"
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { useMutation } from "@tanstack/react-query";
+import { useAuthStore } from "@/store/authStore";
+import { useRouter } from "next/navigation";
+import { User } from "@/types/auth";
+import api from "@/lib/api";
 
 export default function LoginPage() {
+  const { setAuth } = useAuthStore();
+  const router = useRouter();
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
     defaultValues: {
-      email: "",
+      username: "",
       password: "",
     },
   });
 
+  const loginMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await api.post('/auth/login', {
+        username: data.username,
+        password: data.password,
+        expiresInMins: 30,
+      });
+
+      return response.data;
+    },
+    onSuccess: (data) => {
+      const { accessToken, ...user } = data;
+      setAuth(user as User, accessToken);
+      router.push("/");
+    },
+  });
+
   const onSubmit = (data: any) => {
-    console.log("Login data:", data);
-    // Handle login logic here
+    loginMutation.mutate(data);
   };
 
   return (
@@ -33,16 +57,23 @@ export default function LoginPage() {
 
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4">
-          {/* Email */}
+          {/* Error Message */}
+          {loginMutation.isError && (
+            <div className="bg-red-50 text-red-500 text-xs p-3 border border-red-200 text-center">
+              {loginMutation.error instanceof Error ? loginMutation.error.message : "Something went wrong"}
+            </div>
+          )}
+
+          {/* Username */}
           <div className="flex flex-col gap-1">
             <input
-              type="email"
-              placeholder="Email"
-              {...register("email", { required: "Email is required" })}
+              type="text"
+              placeholder="Username"
+              {...register("username", { required: "Username is required" })}
               className={`
                 w-full
                 border
-                ${errors.email ? "border-red-500" : "border-gray-400"}
+                ${errors.username ? "border-red-500" : "border-gray-400"}
                 px-4
                 py-3
                 bg-transparent
@@ -52,8 +83,8 @@ export default function LoginPage() {
                 placeholder:text-gray-400
               `}
             />
-            {errors.email && (
-              <span className="text-xs text-red-500">{errors.email.message as string}</span>
+            {errors.username && (
+              <span className="text-xs text-red-500">{errors.username.message as string}</span>
             )}
           </div>
 
@@ -61,7 +92,7 @@ export default function LoginPage() {
           <div className="flex flex-col gap-1">
             <input
               type="password"
-              placeholder="password"
+              placeholder="Password"
               {...register("password", { required: "Password is required" })}
               className={`
                 w-full
@@ -98,7 +129,8 @@ export default function LoginPage() {
           <div className="flex justify-center pt-6">
             <button
               type="submit"
-              className="
+              disabled={loginMutation.isPending}
+              className={`
                 bg-black
                 text-white
                 px-10
@@ -110,9 +142,10 @@ export default function LoginPage() {
                 duration-300
                 uppercase
                 tracking-wider
-              "
+                ${loginMutation.isPending ? "opacity-50 cursor-not-allowed" : ""}
+              `}
             >
-              Sign In
+              {loginMutation.isPending ? "Signing In..." : "Sign In"}
             </button>
           </div>
         </form>

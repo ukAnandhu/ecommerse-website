@@ -77,9 +77,9 @@ export default function CartPage() {
                     <Trash2 size={24} strokeWidth={1} />
                   </button>
                 </div>
-              </div>
             </div>
 
+              </div>
           ))}
           <div className="mt-10">
             <div className="w-full  sm: flex-1">

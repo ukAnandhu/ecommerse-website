@@ -3,13 +3,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCartStore } from "@/store/cartStore";
-import { usePathname } from "next/navigation";
-import { Search, User, ShoppingBag, Menu, X, ChevronLeft } from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
+import { usePathname, useRouter } from "next/navigation";
+import { Search, User, ShoppingBag, Menu, ChevronLeft, LogOut } from "lucide-react";
 
 export default function Navbar() {
   const [visible, setVisible] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const totalItems = useCartStore((state) => state.getTotalItems());
+  const { user, logout } = useAuthStore();
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    logout();
+    setShowUserMenu(false);
+    router.push("/login"); // Optional: redirect to login after logout
+  };
 
   const navLinks = [
     { name: "HOME", href: "/" },
@@ -46,9 +56,46 @@ export default function Navbar() {
       <div className="flex items-center gap-6">
         <Search className="w-5 cursor-pointer text-gray-700 hover:text-black transition-colors" />
 
-        <Link href="/login">
-          <User className="w-5 cursor-pointer text-gray-700 hover:text-black transition-colors" />
-        </Link>
+        <div className="relative group">
+          {user ? (
+            <div
+              className="flex items-center gap-2 cursor-pointer"
+              onClick={() => setShowUserMenu(!showUserMenu)}
+            >
+              <User className="w-5 text-gray-700 hover:text-black transition-colors" />
+              <p className="text-xs font-medium text-gray-700 hidden md:block">
+                {user.username}
+              </p>
+
+              {showUserMenu && (
+                <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 shadow-lg py-2 z-50 rounded-sm">
+                  <div className="px-4 py-2 border-b border-gray-100 mb-1">
+                    <p className="text-[10px] text-gray-400 uppercase tracking-wider">Account</p>
+                    <p className="text-sm font-semibold text-gray-800 truncate">{user.firstName} {user.lastName}</p>
+                  </div>
+                  <Link
+                    href="/profile"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                    onClick={() => setShowUserMenu(false)}
+                  >
+                    My Profile
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link href="/login">
+              <User className="w-5 cursor-pointer text-gray-700 hover:text-black transition-colors" />
+            </Link>
+          )}
+        </div>
 
         <Link href="/cart" className="relative">
           <ShoppingBag className="w-5 text-gray-700" />
@@ -94,6 +141,26 @@ export default function Navbar() {
                 </Link>
               );
             })}
+
+            {user ? (
+              <button
+                onClick={() => {
+                  handleLogout();
+                  setVisible(false);
+                }}
+                className="py-4 pl-8 border-b text-left text-red-600 uppercase font-bold tracking-wider hover:bg-red-50 transition-colors"
+              >
+                Logout ({user.username})
+              </button>
+            ) : (
+              <Link
+                onClick={() => setVisible(false)}
+                href="/login"
+                className="py-4 pl-8 border-b transition-colors uppercase font-bold tracking-wider hover:bg-gray-50"
+              >
+                Login
+              </Link>
+            )}
           </div>
         </div>
       </div>
