@@ -28,6 +28,7 @@ export const useProducts = (limit: number = 30, categories: string[] = []) => {
                 
                 return uniqueProducts.map((p: any) => ({
                     ...p,
+                    id: String(p.id),
                     image: p.thumbnail,
                     sizes: ["S", "M", "L", "XL", "XXL"],
                 })) as Product[];
@@ -37,6 +38,7 @@ export const useProducts = (limit: number = 30, categories: string[] = []) => {
             const response = await api.get<ProductsResponse>(`/products?limit=${limit}`);
             return response.data.products.map((p: any) => ({
                 ...p,
+                id: String(p.id),
                 image: p.thumbnail, // Map thumbnail to image for ProductCard
                 sizes: ["S", "M", "L", "XL", "XXL"], // Mock sizes for compatibility
             })) as Product[];

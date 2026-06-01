@@ -36,19 +36,7 @@ export default function FilterSidebar() {
       </div>
 
       {/* Type */}
-      <div className="border p-4 space-y-3">
-        <h3 className="font-medium">Type</h3>
-
-        {["topwear", "bottomwear", "winterwear"].map((type) => (
-          <label key={type} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={selectedType.includes(type)}
-              onChange={() => toggleType(type)} />
-            {type}
-          </label>
-          
-         ))}
-         
-      </div>
+      
 
     </div>
   );

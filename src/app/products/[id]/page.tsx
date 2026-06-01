@@ -14,6 +14,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
     const product: Product = {
       ...data,
+      id: String(data.id),
       image: data.thumbnail,
       sizes: ["S", "M", "L", "XL", "XXL"], // Mock sizes for compatibility
     };

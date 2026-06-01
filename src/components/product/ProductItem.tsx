@@ -35,8 +35,8 @@ export default function ProductItem({ product }: Props) {
       price: product.price,
       image: product.image,
       size: selectedSize,
-      category: "men", // Using dummy default or deriving if product type has it
-      type: "topwear" // Using dummy default or deriving if product type has it
+      category: product.category,
+      type: product.type
     });
     alert("Product added to cart!");
   };

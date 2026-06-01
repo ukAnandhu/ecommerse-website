@@ -34,7 +34,7 @@ export default function CollectionsPage() {
 
     const typeMatch =
       selectedType.length === 0 ||
-      selectedType.some(type => product.category.toLowerCase().includes(type.toLowerCase()));
+      selectedType.some(type => product.type?.toLowerCase() === type.toLowerCase());
 
     return categoryMatch && typeMatch;
   });

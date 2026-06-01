@@ -5,6 +5,6 @@ export interface CartItem {
   image: string
   size: string
   quantity: number
-  category: "men" | "women" | "kid";
-  type: "topwear" | "bottomwear" | "winterwear";
+  category: string;
+  type?: string;
 }

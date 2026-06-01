@@ -15,10 +15,12 @@ export default function RelatedProducts({ product }: Props) {
     queryFn: async () => {
       const response = await api.get<{ products: any[] }>(`/products/category/${product.category}?limit=5`);
       return response.data.products
-        .filter((p: any) => p.id !== product.id)
+        .filter((p: any) => String(p.id) !== String(product.id))
         .map((p: any) => ({
           ...p,
+          id: String(p.id),
           image: p.thumbnail,
+          sizes: ["S", "M", "L", "XL", "XXL"],
         })) as Product[];
     },
     enabled: !!product.category,
